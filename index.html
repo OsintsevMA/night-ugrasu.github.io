@@ -1,0 +1,354 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Своя игра — Ночь в ЮГУ: Магия</title>
+<style>
+:root{--ink:#0b0826;--blue:#1b2aa0;--blue2:#0e1670;--gold:#f6c744;--vio:#8a4bff;--paper:#f5eeda;--red:#e0475b;--grn:#2fbf80}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:radial-gradient(1200px 700px at 50% -10%,#3a1f8f,transparent 60%),radial-gradient(circle,#fff9 0 1px,transparent 1.5px) 0 0/90px 90px,radial-gradient(circle,#fff6 0 1px,transparent 1.5px) 40px 25px/130px 130px,var(--ink);color:var(--paper);font-family:Georgia,'Palatino Linotype',serif;overflow:hidden}
+#setup,#game{height:100%;display:none;flex-direction:column}
+#setup{align-items:center;justify-content:center;gap:14px;text-align:center}
+h1{font-size:clamp(40px,8vh,84px);margin:0;color:var(--gold);text-shadow:0 0 30px #8a4bffcc,0 4px 0 #000a;letter-spacing:.02em}
+h2{color:var(--gold);margin:0 0 10px;font-size:clamp(26px,4.4vh,44px)}
+.sub{opacity:.85;font-size:clamp(16px,2.4vh,24px);margin:0 0 6px}
+.b{font:700 clamp(15px,2.3vh,22px) Georgia,serif;color:#1a1033;background:linear-gradient(#ffe083,var(--gold));border:0;border-radius:10px;padding:10px 20px;cursor:pointer;box-shadow:0 4px 0 #8a6a10}
+.b:hover{filter:brightness(1.1)}.b:active{transform:translateY(2px)}.b.on{outline:3px solid #fff;background:linear-gradient(#c9a6ff,var(--vio))}
+.b.sm{padding:6px 12px;font-size:15px}.b.ok{background:linear-gradient(#7ce8b8,var(--grn))}.b.no{background:linear-gradient(#ff98a6,var(--red))}
+.b:disabled{opacity:.35;cursor:default;filter:none}
+#cnt{display:flex;gap:10px}#names{display:grid;grid-template-columns:repeat(3,200px);gap:10px}
+input{font:inherit;font-size:18px;padding:9px 12px;border-radius:8px;border:2px solid var(--vio);background:#150f3e;color:var(--paper);width:100%}
+.opt{display:flex;gap:22px;font-size:18px}
+#bar{display:flex;gap:10px;padding:10px 14px 4px;align-items:stretch}
+.tm{flex:1;background:linear-gradient(#26197a,#150f4a);border:2px solid #5a46c0;border-radius:10px;padding:6px 10px;display:flex;flex-direction:column;align-items:center;position:relative;min-width:0}
+.tm b{font-size:clamp(13px,2.1vh,19px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.sc{font-size:clamp(26px,5vh,48px);font-weight:700;color:var(--gold);line-height:1.05}
+.tm.cur{border-color:var(--gold);box-shadow:0 0 22px #f6c744aa;transform:translateY(-2px)}
+.tm i{position:absolute;right:6px;top:4px;display:flex;gap:4px;font-style:normal;opacity:.4}.tm:hover i{opacity:1}
+.tm u{text-decoration:none;cursor:pointer;background:#fff2;border-radius:4px;padding:0 6px}
+#who{padding:2px 16px;font-size:clamp(14px,2.2vh,20px);opacity:.9;display:flex;justify-content:space-between}
+#board{flex:1;display:grid;grid-template-columns:1.7fr repeat(5,1fr);grid-template-rows:repeat(6,1fr);gap:8px;padding:6px 14px 14px;min-height:0}
+.th{background:linear-gradient(#6a35e8,#2b1580);border:2px solid var(--gold);border-radius:8px;display:grid;align-items:center;justify-items:start;text-align:left;padding:6px 16px;font-weight:700;font-size:clamp(15px,3vh,30px);text-shadow:0 2px 0 #000a}
+.tile{border:0;border-radius:8px;background:linear-gradient(#2c42d8,var(--blue2));color:var(--gold);font:700 clamp(26px,7vh,64px) Georgia,serif;text-shadow:0 3px 0 #000b;box-shadow:inset 0 0 0 2px #fff2,0 3px 0 #060a44;cursor:pointer}
+.tile:hover:not(:disabled){filter:brightness(1.25);transform:scale(1.03)}.tile:disabled{background:#1a2180;box-shadow:none;cursor:default;opacity:.55}
+#ov{position:fixed;inset:0;background:#05031ae8;display:none;align-items:center;justify-content:center;padding:20px;z-index:9;overflow:auto}
+.card{width:min(960px,100%);background:linear-gradient(#1e1470,#0f0a3c);border:3px solid var(--gold);border-radius:18px;padding:26px 32px;text-align:center;box-shadow:0 0 60px #8a4bff99;max-height:100%;overflow:auto}
+.tag{display:inline-block;background:var(--vio);color:#fff;border-radius:20px;padding:4px 16px;font-size:18px;margin-bottom:10px}
+.qt{font-size:clamp(24px,4.6vh,46px);line-height:1.3;margin:10px 0 14px}.big{font-size:26px}
+#tmr{font-size:clamp(44px,8vh,80px);font-weight:700;color:var(--gold)}#tmr.hot{color:var(--red);animation:p .5s infinite alternate}
+@keyframes p{to{transform:scale(1.2)}}
+.pb{height:10px;background:#fff2;border-radius:6px;overflow:hidden;margin:4px 0 14px}#pbar{height:100%;width:100%;background:linear-gradient(90deg,var(--vio),var(--gold));transition:width 1s linear}
+.ctl{display:flex;gap:10px;justify-content:center;margin-bottom:10px}#ans{font-size:26px;color:var(--grn);min-height:12px;margin-bottom:8px}
+.row{display:flex;align-items:center;gap:10px;justify-content:space-between;background:#ffffff12;border-radius:10px;padding:8px 14px;margin:6px 0;font-size:20px}
+.row.dead{opacity:.4}.row input{width:130px}.ths{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:14px}
+.tm.bz{border-color:#fff;background:linear-gradient(#ffd75e,#c9921a);color:#1a1033;transform:scale(1.05)}.tm.bz .sc{color:#1a1033}
+.row.buz{background:var(--gold);color:#1a1033}small{opacity:.6;font-size:14px}
+.emo{font-size:clamp(80px,22vh,200px);line-height:1;animation:wob 1s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(8deg) scale(1.15)}}
+.pic{font-size:clamp(70px,16vh,150px);line-height:1;margin:2px 0 8px}
+.card.zoom{animation:zi .6s cubic-bezier(.2,.9,.3,1.05)}
+@keyframes zi{from{transform:translate(var(--dx,0),var(--dy,0)) scale(.12);opacity:.3}to{transform:none;opacity:1}}
+.card.splash{animation:sp .8s cubic-bezier(.2,1.4,.4,1);background:radial-gradient(circle at 50% 30%,#5b2bd6,#0f0a3c 70%)}
+@keyframes sp{from{transform:scale(.3) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+.sbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 14px}
+.sbar div{background:#ffffff18;border:2px solid #5a46c0;border-radius:10px;padding:4px 14px;min-width:120px}
+.sbar div.h{border-color:var(--gold);box-shadow:0 0 14px #f6c74499}.sbar b{display:block;font-size:15px;font-weight:400;opacity:.85}.sbar span{font-size:28px;font-weight:700;color:var(--gold)}
+@media(max-width:900px){#names{grid-template-columns:1fr 1fr}}
+.cf{position:fixed;top:-6vh;z-index:99;pointer-events:none;animation:fl 4s linear forwards}@keyframes fl{to{transform:translateY(112vh) rotate(720deg)}}
+.card.wide{width:min(1400px,100%)}.ec{background:#ffffff10;border-radius:10px;padding:8px;margin:8px 0;text-align:left}.er{display:grid;grid-template-columns:48px 2.2fr 1.2fr 56px 1.4fr 1.4fr;gap:6px;margin:4px 0;align-items:center}.er.f{grid-template-columns:1fr 2.5fr 1.2fr 1.4fr}.er b{color:var(--gold)}.er input,textarea{font:inherit;font-size:15px;padding:6px 8px;border-radius:8px;border:2px solid var(--vio);background:#150f3e;color:var(--paper);width:100%}label.b{display:inline-block}
+.fp{position:fixed;z-index:99;font:700 48px Georgia,serif;pointer-events:none;text-shadow:0 3px 0 #000a;animation:fy 1.6s ease-out forwards}@keyframes fy{to{transform:translateY(-130px);opacity:0}}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(circle,#fff 0 1.5px,transparent 2px) 20px 40px/170px 170px,radial-gradient(circle,#ffe9a8 0 1px,transparent 1.5px) 90px 10px/110px 110px;animation:tw 3s ease-in-out infinite alternate}@keyframes tw{from{opacity:.1}to{opacity:.7}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="setup">
+<h1>Своя игра</h1><p class="sub">Ночь в ЮГУ · школа магии · 11.12.2026</p>
+<p class="sub">Сколько команд?</p><div id="cnt"></div><div id="names"></div>
+<div class="opt"><label><input type="checkbox" id="sn" checked style="width:auto"> Звуки</label><label><input type="checkbox" id="vc" checked style="width:auto"> Озвучка вопросов</label></div>
+<div class="opt"><label>⏱ Время на ответ после нажатия, с (0 — без лимита) <input id="ans_t" type="number" min="0" max="60" value="7" style="width:80px;display:inline-block"></label></div>
+<div class="opt"><select id="vsel" style="font:inherit;font-size:16px;padding:8px;border-radius:8px;background:#150f3e;color:#f5eeda;border:2px solid #8a4bff;max-width:340px"></select><button class="b sm" onclick="test()">🔊 Проверить голос</button></div>
+<button class="b" id="cbtn" style="display:none" onclick="cont()">↻ Продолжить сохранённую игру</button>
+<div style="display:flex;gap:10px"><button class="b sm" onclick="qed()">✎ Редактор вопросов</button><button class="b sm" onclick="ph()">📱 Телефоны как кнопки</button><button class="b sm" onclick="tst()">🧪 Тест</button><button class="b sm" onclick="fs()">⛶ Полный экран</button></div><button class="b" style="font-size:26px;padding:14px 40px" onclick="start()">Открыть книгу заклинаний</button>
+</div>
+<div id="game"><div id="bar"></div><div id="who"><span>✦ Ночь в ЮГУ · Магия ✦</span><span id="wh"></span></div><div id="board"></div></div>
+<div id="ov"></div>
+<script>
+// ===== ВОПРОСЫ: отредактируйте при необходимости [вопрос, ответ] =====
+let R1=[
+{n:'Магия Югры',q:[
+['Волшебные разноцветные огни в небе над севером. Как называется это явление?','Северное сияние','🌌'],
+['Как называют человека у хантов и манси, который по традиции общается с духами и проводит обряды?','Шаман'],
+['Какого лесного зверя почитают ханты и манси и посвящают ему ритуальные «медвежьи игрища»?','Медведя','🐻'],
+['Какие две великие реки, словно волшебные водные пути, сливаются у Ханты-Мансийска?','Обь и Иртыш'],
+['Легендарный золотой идол, который, по преданиям, прятали в землях Приобья, называют Золотая…?','Золотая баба']]},
+{n:'Конституция и чудеса',q:[
+['Как называется главный закон России — «книга заклинаний», по которой живёт вся страна?','Конституция','📜'],
+['В какой день декабря в России отмечают День Конституции?','12 декабря'],
+['Кто по Конституции — единственный источник власти в России, «верховный чародей» страны?','Многонациональный народ'],
+['В каком году на всенародном голосовании приняли действующую Конституцию РФ?','1993'],
+['Как называется принцип, по которому власть делится на законодательную, исполнительную и судебную — чтобы ни один «маг» не захватил всё?','Разделение властей']]},
+{n:'Волшебные существа',q:[
+['Какое огнедышащее крылатое существо стережёт сокровища в легендах и сказках?','Дракон','🐉'],
+['Белый конь с одним рогом на лбу — символ чистоты и волшебства. Кто это?','Единорог','🦄'],
+['Девушка с рыбьим хвостом из морских легенд, чьи песни заманивали моряков. Кто это?','Русалка (сирена)','🧜‍♀️'],
+['Какая волшебная птица сгорает и возрождается из собственного пепла?','Феникс'],
+['Как звали греческую чудовищную деву со змеями вместо волос, от взгляда которой люди становились камнем? (Медуза …)','Горгона']]},
+{n:'Зелья и заклинания',q:[
+['Какие слова должны были открыть пещеру сорока разбойников в сказке про Али-Бабу?','Сезам, откройся'],
+['Как называется волшебный камень, превращающий металлы в золото?','Философский камень'],
+['Как алхимики называли напиток, дарующий вечную жизнь?','Эликсир жизни'],
+['Какой предмет гадалки используют, чтобы «увидеть» будущее?','Хрустальный шар','🔮'],
+['Как называют человека, который варил зелья и искал философский камень?','Алхимик','⚗️']]},
+{n:'Сказочные чародеи',q:[
+['Какое существо исполняло желания старика в сказке Пушкина?','Золотая рыбка','🐟'],
+['Как зовут серого мага из «Властелина колец», которому принадлежит фраза «Ты не пройдёшь!»?','Гэндальф','🧙'],
+['Как зовут мудрого мага при дворе короля Артура?','Мерлин'],
+['В русской сказке смерть Кощея Бессмертного спрятана на конце чего?','Иглы'],
+['Как зовут таинственного иностранного профессора чёрной магии из романа «Мастер и Маргарита»?','Воланд']]},
+{n:'Магия в книгах и кино',q:[
+['Как зовут юного волшебника со шрамом в виде молнии?','Гарри Поттер','⚡'],
+['Как называется школа чародейства и волшебства, куда ходит Гарри Поттер?','Хогвартс','🏰'],
+['Послушайте мелодию. Римский-Корсаков написал её для оперы «Сказка о царе Салтане». Какое насекомое «летит» в этой музыке?','Шмель','🐝','bee'],
+['Как называется волшебная игра на мётлах в мире Гарри Поттера?','Квиддич'],
+['Как называется волшебная страна, в которую попадают дети через платяной шкаф у К. С. Льюиса?','Нарния']]}];
+let R2=[
+{n:'Ведьмин быт',q:[
+['Что ведьма паркует у подъезда вместо автомобиля?','Метлу','🧹'],
+['Остроконечная, чёрная, с широкими полями. Без неё ведьма — просто тётя с метлой. О чём речь?','Шляпа','🎩'],
+['Какое чёрное усатое животное — классический помощник ведьмы — по примете приносит неудачу, если перебежит дорогу?','Чёрный кот','🐈‍⬛'],
+['В какой посуде ведьмы варят зелья, а студенты в общежитии — лапшу быстрого приготовления?','Котёл'],
+['Кто живёт в избушке на курьих ножках и до сих пор не оформил документы на недвижимость?','Баба-яга']]},
+{n:'Магия в общаге',q:[
+['Маленький бумажный артефакт, спрятанный в рукаве и спасающий на экзамене. Что это?','Шпаргалка'],
+['Допишите заветную студенческую фразу: «Зачёт — …»','Автоматом'],
+['Какое «зелье бодрости» студенты пьют ночью перед экзаменом, чтобы не уснуть над конспектом?','Кофе','☕'],
+['Эту музыку называют «судьба стучится в дверь» — именно так студент слышит будильник перед экзаменом. Кто композитор?','Бетховен','🎼','b5'],
+['Допишите заклинание, которое студенты шепчут перед экзаменом: «Халява, …!»','Приди']]},
+{n:'Фокусы и розыгрыши',q:[
+['Кого фокусник достаёт из шляпы?','Кролика','🐇'],
+['Что бесконечной разноцветной лентой тянет фокусник из рукава, как будто они не кончаются?','Платки'],
+['Допишите заклинание из детских сказок: «Крибле-крабле-…!»','Бумс'],
+['Как называют человека, который «читает мысли» и угадывает загаданное?','Менталист'],
+['Какой американский иллюзионист «заставил исчезнуть» Статую Свободы?','Дэвид Копперфильд']]},
+{n:'Сказочные приколы',q:[
+['Кто в сказке съел Колобка, который ушёл и от дедушки, и от бабушки, и от зайца, и от волка, и от медведя?','Лиса','🦊'],
+['Что висит на дубе зелёном у Лукоморья?','Златая цепь'],
+['Допишите волшебную фразу Емели: «По щучьему веленью, по моему …»','Хотенью'],
+['Какой сказочный герой обменял корову на горсть волшебных бобов?','Джек'],
+['Как зовут царевну, которая в русской сказке превращалась в лягушку?','Василиса Премудрая (Прекрасная)','🐸']]},
+{n:'Югра с юмором',q:[
+['Какое время года в Югре такое долгое, что хочется стать магом и наколдовать лето?','Зима','❄️'],
+['Какое мелкое летающее «чудовище» югорского лета отпугивают специальными репеллентами, как оберегом?','Комар (мошка, гнус)','🦟'],
+['Как называется весеннее «чудо» севера, когда ночью почти не темнеет?','Белые ночи'],
+['Какое «чёрное золото» добывают в Югре тоннами — настоящая магия превращения земли в деньги?','Нефть','🛢️'],
+['Как называется квадратная шапочка, которую выпускники подбрасывают в воздух после вручения диплома?','Академическая шапочка','🎓']]},
+{n:'Конституция по-колдовски',q:[
+['Какое самое главное право, по Конституции, есть у каждого — даже у ведьм и чародеев?','Право на жизнь'],
+['Перед чем, по Конституции, все равны — и маги, и обычные люди?','Перед законом и судом'],
+['На каком государственном языке нужно произносить заклинания в России, чтобы они имели юридическую силу?','Русском'],
+['Какая «волшебная» двуглавая птица изображена на гербе России?','Орёл'],
+['Как называется верхняя палата парламента России, где заседают «старейшины-мудрецы» от регионов?','Совет Федерации']]}];
+let T=R1;
+let F=[
+{n:'Алхимия',q:'Какой химический элемент с символом Hg алхимики называли «быстрым серебром»?',a:'Ртуть'},
+{n:'Хогвартс',q:'Как называется факультет Хогвартса, символом которого является змея?',a:'Слизерин'},
+{n:'Фокусы и иллюзии',q:'Как фамилия знаменитого американского иллюзиониста, прославившегося побегами из цепей и сейфов — Гарри …?',a:'Гудини'},
+{n:'Мифы Древней Греции',q:'Как звали волшебницу, превратившую спутников Одиссея в свиней?',a:'Цирцея (Кирка)'},
+{n:'Русские сказки',q:'Какой волшебный предмет в русских сказках сам катится и показывает герою дорогу?',a:'Клубок'}];
+// =====================================================================
+const DEF=JSON.parse(JSON.stringify({R1,R2,F}));
+try{const d=JSON.parse(localStorage.getItem('sgq'));if(d&&d.R1&&d.R2&&d.F){R1=d.R1;R2=d.R2;F=d.F}}catch(e){}
+let BIND=-1,LK={},KEYS=['KeyQ','KeyP','KeyZ','KeyM','Digit1','Digit0'];
+try{const k=JSON.parse(localStorage.getItem('sgk'));if(Array.isArray(k)&&k.length==6)KEYS=k}catch(e){}
+const kn=c=>String(c||'?').replace(/^Key|^Digit/,'');
+const $=id=>document.getElementById(id),SS=window.speechSynthesis,esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S,Q,FS,iv,tm=20,TT=20,vo=1,snd=1,ac,n=4;
+function tone(f,d,ty='sine',at=0,v=.15){if(!snd)return;ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d)}
+const fx={click:()=>tone(660,.08,'triangle'),ok:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',i*.1)),bad:()=>{tone(200,.4,'sawtooth');tone(150,.5,'sawtooth',.15)},tick:()=>tone(880,.06,'square',0,.08),end:()=>[400,300,200].forEach((f,i)=>tone(f,.4,'sawtooth',i*.25)),magic:()=>[784,988,1175,1568,1976].forEach((f,i)=>tone(f,.4,'sine',i*.08,.1))};
+let VS=[],VI=0,AU=null;
+function stopV(){if(AU){AU.pause();AU=null}if(SS)SS.cancel()}
+function voice(k,t,cb,err){stopV();if(!vo){err&&err();return}const a=new Audio('audio/'+k+'.mp3');AU=a;
+const fb=()=>{if(AU===a){AU=null;say(t,cb,err)}};a.onended=()=>{if(AU===a){AU=null;cb&&cb()}};a.onerror=fb;a.play().catch(fb)}
+function loadV(){if(!SS)return;VS=SS.getVoices().filter(v=>/^ru/i.test(v.lang));const s=$('vsel');if(!s)return;s.innerHTML=VS.length?VS.map((v,i)=>`<option value="${i}">${esc(v.name)}</option>`).join(''):'<option value="0">Русский голос не найден</option>';const p=VS.findIndex(v=>/irina|ирина|milena|милена|svetlana|светлана|alena|алён|google|pavel|павел|dmitry|дмитрий/i.test(v.name));if(p>=0)s.value=p}
+if(SS)SS.onvoiceschanged=loadV;
+function test(){vo=1;VI=+$('vsel').value||0;say('Проверка голоса. Вопрос прочитан, время пошло!')}
+function say(t,cb,err){if(AU){AU.pause();AU=null}if(SS)SS.cancel();if(!vo||!SS){err&&err();return}
+const ps=(t.match(/[^.!?]+[.!?]*/g)||[t]).map(s=>s.trim()).filter(Boolean);let bad=0;
+setTimeout(()=>{ps.forEach((p,j)=>{const u=new SpeechSynthesisUtterance(p);u.lang='ru-RU';u.rate=.95;if(VS[VI])u.voice=VS[VI];
+if(j==ps.length-1)u.onend=()=>{if(!bad)cb&&cb()};
+u.onerror=e=>{if(e.error=='interrupted'||e.error=='canceled')return;if(!bad){bad=1;err&&err()}};SS.speak(u)})},80)}
+function ov(h,c){const o=$('ov');o.style.setProperty('--dx',(S&&S.dx||0)+'px');o.style.setProperty('--dy',(S&&S.dy||0)+'px');o.innerHTML='<div class="card '+(c||'')+'">'+h+'</div>';o.style.display='flex'}
+function setup(){loadV();clearInterval(iv);stopV();$('ov').style.display='none';$('game').style.display='none';$('setup').style.display='flex';names();try{$('cbtn').style.display=localStorage.getItem('sg')?'':'none'}catch(e){}}
+function names(){const old=[...document.querySelectorAll('.nm')].map(e=>e.value);$('cnt').innerHTML=[3,4,5,6].map(k=>`<button class="b ${k==n?'on':''}" onclick="n=${k};names()">${k}</button>`).join('');$('names').innerHTML=Array.from({length:n},(_,i)=>`<div style="display:flex;flex-direction:column;gap:4px"><input class="nm" maxlength="18" value="${esc(old[i]||'Команда '+(i+1))}"><button class="b sm" onclick="BIND=${i};names()">🔔 клавиша: ${BIND==i?'нажмите…':kn(KEYS[i])}</button></div>`).join('')}
+function start(){snd=$('sn').checked;vo=$('vc').checked;VI=+$('vsel').value||0;S={t:[...document.querySelectorAll('.nm')].map((e,i)=>({n:e.value.trim()||'Команда '+(i+1),s:0})),cur:0,used:new Set(),cat:new Set(),auc:null};
+S.rd=0;T=R1;S.h=[];S.bz=null;S.open=null;S.fin=0;try{localStorage.removeItem('sgf')}catch(e){}roll();
+$('setup').style.display='none';$('game').style.display='flex';draw();fx.magic();voice('start','Игра начинается. Пусть победит сильнейший чародей!');lots()}
+function roll(){S.used=new Set();let c=[];for(let a=0;a<6;a++)for(let b=1;b<5;b++)c.push(a+'-'+b);c.sort(()=>Math.random()-.5);S.cat=new Set(c.slice(0,2));S.auc=c[2];S.dbl=c[3]}
+function nxt(c){if(c&&!confirm(S.rd?'Перейти к финальному раунду?':'Перейти ко второму раунду?'))return;S.rd?toFinal():round2()}
+function round2(){clearInterval(iv);S.rd=1;T=R2;roll();S.cur=S.t.reduce((m,t,i)=>t.s<S.t[m].s?i:m,0);draw();fx.magic();ov(`<div class="emo">🎭</div><h2>Раунд 2 · Смешной</h2><p class="big">Шутки про магию. Стоимость вопросов удвоена. Кот в мешке, аукцион и двойная ставка снова спрятаны на поле.</p><p class="big">Первой выбирает команда с наименьшим счётом: <b>${esc(S.t[S.cur].n)}</b></p><button class="b" onclick="shut()">Начать</button>`,'splash');voice('r2','Второй раунд! Смешной!')}
+function push(e){S.h.push(Object.assign({s:S.t.map(t=>t.s),cur:S.cur},e));if(S.h.length>60)S.h.shift()}
+function undo(back){const e=S.h.pop();if(!e)return;S.t.forEach((t,i)=>t.s=e.s[i]);S.cur=e.cur;fx.click();if(back&&Q&&Q.sc){Q.sc--;if(e.k=='w')Q.tried.delete(e.x);S.open=Q.k;ask(1);draw()}else draw()}
+function save(){if(!S||S.fin)return;try{localStorage.setItem('sg',JSON.stringify({t:S.t,cur:S.cur,rd:S.rd,used:[...S.used].filter(k=>k!=S.open),cat:[...S.cat],auc:S.auc,dbl:S.dbl,h:S.h}))}catch(e){}}
+function cont(){try{const z=JSON.parse(localStorage.getItem('sgf'));if(z&&z.FS)return cf(z)}catch(e){}try{const d=JSON.parse(localStorage.getItem('sg'));S={t:d.t,cur:d.cur,rd:d.rd,used:new Set(d.used),cat:new Set(d.cat),auc:d.auc,dbl:d.dbl,h:d.h||[],bz:null,open:null,fin:0};T=S.rd?R2:R1;$('setup').style.display='none';$('game').style.display='flex';draw();fx.magic()}catch(e){alert('Не удалось загрузить сохранение')}}
+function adj(i,d){push({k:'a'});S.t[i].s+=d;fx.click();draw()}
+function draw(){const mx=Math.max(...S.t.map(t=>t.s));$('bar').innerHTML=S.t.map((t,i)=>`<div class="tm ${i==S.cur?'cur':''} ${i===S.bz?'bz':''}"><b>${t.s==mx&&mx>0?'👑 ':''}${esc(t.n)}</b><span class="sc">${t.s}</span><i><u onclick="adj(${i},-100)">−</u><u onclick="adj(${i},100)">+</u></i></div>`).join('')+(S.h.length?'<button class="b sm" onclick="undo()">↶ Отмена</button>':'')+`<button class="b sm" onclick="mus()" title="Музыка">${BG?'🎵':'🔇'}</button><input type="range" min="0" max="1" step=".05" value="${MV}" oninput="MV=+this.value" style="width:80px;padding:0"><button class="b sm" onclick="fs()" title="Полный экран">⛶</button><button class="b sm" onclick="nxt(1)">${S.rd?'Финал':'Раунд 2'} ✦</button>`;
+let h='';T.forEach((t,a)=>{h+=`<div class="th">${t.n}</div>`;for(let i=0;i<5;i++){const k=a+'-'+i,u=S.used.has(k);h+=`<button class="tile" ${u?'disabled':''} data-k="${k}" onclick="pick('${k}')">${u?'':(i+1)*100*(S.rd+1)}</button>`}});
+$('board').innerHTML=h;$('wh').textContent='Раунд '+(S.rd+1)+' · Выбирает: '+S.t[S.cur].n;save()}
+function pick(k){if(!S.ts)S.ts=new Set();const tk=S.rd+'-'+k[0];if(!S.ts.has(tk)){S.ts.add(tk);fx.magic();ov(`<div class="emo">${(S.rd?TE2:TE1)[+k[0]]}</div><h2>${esc(T[+k[0]].n)}</h2>`,'splash');setTimeout(()=>pick(k),1400);return}fx.click();S.used.add(k);S.open=k;{const el=document.querySelector('[data-k="'+k+'"]');if(el){const b=el.getBoundingClientRect();S.dx=b.left+b.width/2-innerWidth/2;S.dy=b.top+b.height/2-innerHeight/2}else S.dx=S.dy=0}const[a,i]=k.split('-').map(Number),c=(i+1)*100*(S.rd+1);Q={k,a,i,c,st:c,tried:new Set(),el:null,run:0,q:T[a].q[i],th:T[a].n,kind:S.cat.has(k)?'cat':S.auc==k?'auc':'n',dbl:S.dbl==k};if(Q.dbl)Q.st=c*2;
+if(Q.kind=='cat'){const o=S.t.map((_,x)=>x).filter(x=>x!=S.cur);Q.el=null;fx.gong();fx.magic();ov(`<div class="emo">🐈‍⬛🎒</div><h2>Кот в мешке!</h2><p class="big">Команда «${esc(S.t[S.cur].n)}» должна передать вопрос сопернику. Выберите команду:</p><p>Тема: ${Q.th}, стоимость ${c}</p><div class="ths">${o.map(x=>`<button class="b" onclick="Q.el=${x};ask()">${esc(S.t[x].n)}</button>`).join('')}<button class="b sm" onclick="Q.el=[${o}][Math.random()*${o.length}|0];ask()">🎲 Случайно</button></div>`,'splash');voice('kot','Кот в мешке!')}
+else if(Q.kind=='auc')bids();
+else if(Q.dbl){fx.gong();fx.magic();ov(`<div class="emo">✨×2</div><h2>Двойная ставка!</h2><p class="big">Тема: ${Q.th}. Цена вопроса удвоена: ${Q.st}.</p><button class="b" onclick="ask()">Открыть вопрос</button>`,'splash');voice('dbl','Двойная ставка!')}else ask();draw()}
+function sbar(h){return '<div class="sbar">'+S.t.map((t,x)=>`<div class="${x===h?'h':''}"><b>${esc(t.n)}</b><span>${t.s}</span></div>`).join('')+'</div>'}
+function cap(x){return Math.max(S.t[x].s,Q.c)}
+function bids(){Q.bb=Q.c;Q.bh=S.cur;Q.nb=0;Q.ao=1;fx.gong();fx.magic();ov(`<div class="emo">⚖️🔨</div><h2>Вопрос-аукцион!</h2>${sbar(S.cur)}<p class="big">Тема: ${Q.th}. Команды торгуются за право ответить: побеждает наибольшая ставка.</p><button class="b" onclick="rb()">Начать торги</button>`,'splash');voice('auc','Вопрос-аукцион! Делайте ставки.')}
+function rb(){ov(`<h2>⚖️ Вопрос-аукцион!</h2>${sbar(Q.bh)}<p>Тема: ${Q.th}. Текущая ставка: <b>${Q.bb}</b> — «${esc(S.t[Q.bh].n)}». Повышать можно в пределах своего счёта (если счёт меньше номинала ${Q.c} — до номинала). «Ва-банк» можно перебить только большей ставкой.</p>`+S.t.map((t,x)=>x==Q.bh&&Q.nb?'':`<div class="row"><span>${esc(t.n)} <small>счёт ${t.s} · макс. ставка ${cap(x)}</small></span><span><input class="bet" id="b${x}" type="number" value="${Math.min(Q.bb+100,cap(x))}" style="width:110px"> <button class="b sm" onclick="bid(${x},0)">Поднять</button> <button class="b sm no" onclick="bid(${x},1)">Ва-банк</button></span></div>`).join('')+`<button class="b" onclick="auc()">Торги окончены</button>`)}
+function bid(x,all){bidv(x,all?cap(x):Math.floor(+$('b'+x).value))}
+function bidv(x,v){if(!(v>Q.bb&&v<=cap(x))){fx.bad();return}Q.bb=v;Q.bh=x;Q.nb++;fx.click();rb()}
+function auc(){Q.ao=0;Q.el=Q.bh;Q.st=Q.bb;fx.click();ask()}
+function ask(re){clearInterval(iv);clearInterval(ai);TT=20;tm=TT;if(!re)LK={};const q=Q;q.run=0;q.paused=0;q.rem=0;q.buz=null;S.bz=null;const tms=S.t.map((_,x)=>x).filter(x=>q.el==null||x==q.el);
+ov(`<div class="tag">${q.th} · ${q.st}${q.kind=='cat'?' · Кот в мешке':q.kind=='auc'?' · Аукцион':q.dbl?' · Двойная ставка':''}</div><p class="qt">${q.q[0]}</p>${q.q[2]?`<div class="pic">${q.q[2]}</div>`:''}${media(q.q[4])}<div id="tmr">20</div><div class="pb"><div id="pbar"></div></div><div class="ctl"><button class="b" onclick="go()">▶ Вопрос прочитан — запустить таймер</button>${q.q[3]?'<button class="b sm" onclick="replay()">🔁 Мелодия</button>':''}<button class="b sm" onclick="hint()">💡 Подсказка −50%</button><button class="b sm" onclick="unbuz()">Сброс нажатия</button><button class="b sm" id="pzb" onclick="pz()">⏸ Пауза</button><button class="b sm" onclick="ad()">+10 с</button><button class="b sm" onclick="rev()">Показать ответ</button></div><div id="ans"></div>`+tms.map(x=>{const d=q.tried.has(x);return `<div class="row ${d?'dead':''}" id="r${x}"><span>${esc(S.t[x].n)} <small>[клавиша ${kn(KEYS[x])}]</small></span><span><button class="b ok sm" ${d?'disabled':''} onclick="res(${x},1)">✔ Верно +${q.st}</button> <button class="b no sm" ${d?'disabled':''} onclick="res(${x},0)">✘ Неверно −${q.st}</button></span></div>`}).join('')+`<button class="b sm" onclick="close_()">Никто не ответил</button>`,re?'':'zoom');
+if(re)return;fx.gong();
+setTimeout(()=>{if(Q!==q)return;voice(same(q)?'r'+S.rd+'q'+q.a+'-'+q.i:'x',q.th+'. За '+q.st+'. '+q.q[0],()=>{if(Q===q&&$('tmr'))go()},()=>{if(vo&&Q===q&&$('ans'))$('ans').textContent='Озвучка недоступна: прочитайте вопрос вслух и нажмите «запустить таймер»'})},vo?1100:0)}
+fx.buz=()=>tone(1000,.18,'square',0,.12);
+function tick(){tm--;upd();if(tm<=5&&tm>0)fx.tick();if(tm<=0){clearInterval(iv);fx.end();voice('time','Время вышло')}}
+const MEL={bee:[...[76,75,74,73,74,73,72,71,72,71,70,69,70,71,72,73,74,73,72,71,72,71,70,69,70,69,68,67].map(m=>[m,.11]),[64,.5]],b5:[[67,.28],[67,.28],[67,.28],[63,1.3],[0,.25],[65,.28],[65,.28],[65,.28],[62,1.5]]};
+fx.gong=()=>{tone(110,2.4,'sine',0,.35);tone(220,2,'sine',0,.18);tone(331,1.4,'triangle',0,.08);tone(165,2.2,'sine',0,.14)};
+fx.start=()=>{tone(880,.12,'triangle',0,.12);tone(1320,.25,'triangle',.1,.12)};
+function melody(n,cb){const m=MEL[n];if(!snd||!m){cb&&cb();return}let t=0;m.forEach(([x,d])=>{if(x)tone(440*2**((x-69)/12),d*1.1,'triangle',t,.2);t+=d});setTimeout(()=>cb&&cb(),t*1000+250)}
+function replay(){if(Q&&Q.q[3])melody(Q.q[3])}
+function go(){if(Q.run||Q.pl)return;if(Q.q[3]&&snd&&!Q.pd){Q.pl=1;Q.pd=1;melody(Q.q[3],()=>{Q.pl=0;go2()})}else go2()}
+function go2(){if(Q.run)return;Q.run=1;clearInterval(iv);tm=Q.rem||TT;Q.rem=0;Q.t0=Date.now();upd();fx.start();iv=setInterval(tick,1000)}
+function upd(){const e=$('tmr');if(!e)return;e.textContent=tm;e.className=tm<=5?'hot':'';$('pbar').style.width=tm/TT*100+'%'}
+function rev(){$('ans').textContent='Ответ: '+Q.q[1]+(Q.q[4]&&Q.q[4].h?' ('+Q.q[4].h+')':'')}
+function unbuz(){if(!Q||Q.buz==null)return;clearInterval(ai);upd();const x=Q.buz;Q.buz=null;S.bz=null;const r=$('r'+x);r&&r.classList.remove('buz');$('ans').textContent='';if(tm>0)iv=setInterval(tick,1000);draw()}
+document.addEventListener('keydown',e=>{
+if(BIND>=0){e.preventDefault();if(e.code!='Escape'){const j=KEYS.indexOf(e.code);if(j>=0)KEYS[j]='';KEYS[BIND]=e.code;try{localStorage.setItem('sgk',JSON.stringify(KEYS))}catch(_){}}BIND=-1;names();return}
+if(TST&&!e.repeat&&e.target.tagName!='INPUT'){tpress(KEYS.indexOf(e.code));return}
+if(e.repeat||e.target.tagName=='INPUT'||e.target.tagName=='TEXTAREA'||!S||!Q||Q.kind!='n'||Q.buz!=null||tm<=0||Q.paused||$('ov').style.display!='flex'||!$('tmr'))return;
+buzz(KEYS.indexOf(e.code))});
+function res(x,ok){clearInterval(iv);clearInterval(ai);Q.buz=null;S.bz=null;push({k:ok?'c':'w',x});Q.sc=(Q.sc||0)+1;const t=S.t[x];
+if(ok){t.s+=Q.st;fly(x,Q.st);S.cur=x;fx.ok();close_(x)}
+else{t.s-=Q.st;fly(x,-Q.st);fx.bad();Q.tried.add(x);const r=$('r'+x);r.classList.remove('buz');r.classList.add('dead');r.querySelectorAll('button').forEach(b=>b.disabled=1);draw();if(Q.el!=null||Q.tried.size>=S.t.length)close_();else{Q.rem=Math.max(tm,7);Q.run=0;go();say('Неверно. Право ответа у соперников.')}}}
+function close_(x){clearInterval(iv);clearInterval(ai);stopV();S.open=null;S.bz=null;ov(`<div class="tag">Правильный ответ</div><p class="qt">${Q.q[1]}</p>${Q.q[4]&&Q.q[4].h?'<p class="big">'+esc(Q.q[4].h)+'</p>':''}${x!=null?`<p class="big">Очки получает «${esc(S.t[x].n)}» и выбирает следующий вопрос</p>`:''}<button class="b" onclick="shut()">Продолжить</button> ${Q.sc?'<button class="b sm no" onclick="undo(1)">↶ Отменить последнее начисление</button>':''}`);draw()}
+function shut(){$('ov').style.display='none';draw();if(S.used.size==30)S.rd?toFinal():round2()}
+function toFinal(){clearInterval(iv);S.fin=1;let el=S.t.map((_,i)=>i).filter(i=>S.t[i].s>0),ch=0;
+if(!el.length){el=S.t.map((_,i)=>i);ch=1}
+FS={el:el.sort((a,b)=>S.t[a].s-S.t[b].s),th:F.map((_,i)=>i),turn:0,bet:{},pb:{},pa:{},out:ch?[]:S.t.filter(t=>t.s<=0).map(t=>t.n),ch};fx.magic();voice('final','Финальный раунд!');strike()}
+function strike(){if(FS.th.length==1)return bets();const x=FS.el[FS.turn%FS.el.length];
+ov(`<h2>Финал: «Своя игра»</h2>${FS.out.length?`<p>Выбывают (счёт ≤ 0): ${FS.out.map(esc).join(', ')}</p>`:''}<p class="big">Тему убирает: <b>${esc(S.t[x].n)}</b></p><div class="ths">`+FS.th.map(i=>`<button class="b" onclick="del(${i})">${F[i].n}</button>`).join('')+'</div>')}
+function del(i){fx.click();FS.th=FS.th.filter(j=>j!=i);FS.turn++;strike()}
+function bets(){FS.st='bet';FS.f=F[FS.th[0]];ov(`<h2>Тема финала: ${FS.f.n}</h2><p>Ставки тайные (поле скрыто). Максимум — ваш счёт.${FS.ch?' «Шанс на финал»: очков ни у кого нет, максимум — 100.':''}</p>`+FS.el.map(x=>`<div class="row"><span>${esc(S.t[x].n)} (${S.t[x].s}) <small id="bs${x}"></small></span><input class="fb" type="password" inputmode="numeric" placeholder="ставка"></div>`).join('')+`<button class="b" onclick="fq()">Показать вопрос</button>`);say('Тема финала: '+FS.f.n+'. Делайте ставки.')}
+function fq(){FS.st='q';FS.rv=0;fx.gong();const ins=document.querySelectorAll('.fb');FS.el.forEach((x,j)=>FS.bet[x]=FS.pb[x]!=null?FS.pb[x]:Math.min(Math.max(+(ins[j]?ins[j].value:FS.bet[x])||0,0),fcap(x)));TT=60;const q=Q={st:0,run:0,q:[FS.f.q,FS.f.a,0,0,{h:FS.f.h}]};
+ov(`<div class="tag">Финал · ${FS.f.n}</div><p class="qt">${FS.f.q}</p><div id="tmr">60</div><div class="pb"><div id="pbar"></div></div><div class="ctl"><button class="b" onclick="go()">▶ Запустить таймер (60 с)</button><button class="b sm" onclick="rv()">👁 Вскрыть следующий ответ</button><button class="b sm" id="pzb" onclick="pz()">⏸ Пауза</button><button class="b sm" onclick="ad()">+10 с</button><button class="b sm" onclick="rev()">Показать ответ</button></div><div id="ans"></div>`+FS.el.map(x=>`<div class="row" id="f${x}"><span id="fa${x}">${esc(S.t[x].n)} · ставка ?</span><span><button class="b ok sm" onclick="fr(${x},1)">✔</button> <button class="b no sm" onclick="fr(${x},0)">✘</button></span></div>`).join('')+`<button class="b" onclick="fin()">Итоги</button>`);
+voice(DEF.F[FS.th[0]]&&DEF.F[FS.th[0]].q==FS.f.q?'f'+FS.th[0]:'x','Финальный вопрос. '+FS.f.q,()=>{if(Q===q&&$('tmr'))go()},()=>{if(vo&&Q===q&&$('ans'))$('ans').textContent='Озвучка недоступна: прочитайте вопрос вслух и запустите таймер'})}
+function fr(x,ok){FS.mk=FS.mk||{};FS.mk[x]=1;S.t[x].s+=ok?FS.bet[x]:-FS.bet[x];ok?fx.ok():fx.bad();const r=$('f'+x);r.classList.add('dead');r.querySelectorAll('button').forEach(b=>b.disabled=1);draw()}
+function fin(){clearInterval(iv);stopV();try{localStorage.removeItem('sg');localStorage.removeItem('sgf')}catch(e){}FS.done=1;const r=[...S.t].sort((a,b)=>b.s-a.s),m=r[0].s,w=r.filter(t=>t.s===m).map(t=>t.n);if(w.length>1&&!S.gd)return gold(m);fx.magic();conf();setTimeout(fx.ok,400);ov(`<h2>🏆 ${w.length>1?'Ничья! Победители':'Победитель'}: ${w.map(esc).join(', ')}</h2>`+r.map((t,i)=>`<div class="row ${t.s===m?'buz':''}"><span>${i+1}. ${esc(t.n)}</span><b>${t.s}</b></div>`).join('')+`<button class="b" onclick="setup()">Новая игра</button>`);say(w.length>1?'Ничья! Победили команды: '+w.join(', ')+'. Поздравляем!':'Победила команда '+w[0]+'! Поздравляем!')}
+
+const same=q=>{try{const d=(S.rd?DEF.R2:DEF.R1)[q.a].q[q.i];return d&&d[0]==q.q[0]}catch(e){return 0}};
+function media(o){if(!o||!o.m)return'';const m=o.m,u=esc(m);if(/^data:audio|\.(mp3|ogg|wav|m4a)(\?|$)/i.test(m))return`<audio controls src="${u}" style="width:80%"></audio>`;if(/^data:video|\.(mp4|webm)(\?|$)/i.test(m))return`<video controls src="${u}" style="max-height:34vh;max-width:100%"></video>`;return`<img src="${u}" style="max-height:34vh;max-width:100%;border-radius:10px">`}
+function pz(){if(!Q||!Q.run||tm<=0)return;Q.paused=!Q.paused;clearInterval(iv);if(!Q.paused&&Q.buz==null)iv=setInterval(tick,1000);const b=$('pzb');if(b)b.textContent=Q.paused?'▶ Продолжить':'⏸ Пауза'}
+function ad(){if(!Q||!Q.run)return;const was=tm<=0;tm+=10;TT=Math.max(TT,tm);if(was&&!Q.paused&&Q.buz==null){clearInterval(iv);iv=setInterval(tick,1000)}upd()}
+function fs(){const d=document;d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen&&d.documentElement.requestFullscreen()}
+function lots(){bgm(1);let k=0;const n2=S.t.length,st=16+(Math.random()*n2|0);ov(`<div class="emo">🔮</div><h2>Кто выбирает первым?</h2><p class="qt" id="lt"></p>`,'splash');const t=setInterval(()=>{S.cur=k%n2;const l=$('lt');if(l)l.textContent=S.t[S.cur].n;fx.tick();draw();if(++k>st){clearInterval(t);fx.ok();setTimeout(intro,1200)}},120)}
+function conf(){for(let i=0;i<70;i++){const d=document.createElement('div');d.className='cf';d.textContent=['✨','⭐','🎉','🪄','🎊'][i%5];d.style.cssText=`left:${Math.random()*100}vw;font-size:${20+Math.random()*28}px;animation-duration:${3+Math.random()*3}s;animation-delay:${Math.random()*1.5}s`;document.body.appendChild(d);setTimeout(()=>d.remove(),8000)}}
+// ===== РЕДАКТОР ВОПРОСОВ =====
+let E=null,EK='R1';
+const cp=o=>JSON.parse(JSON.stringify(o));
+const good=d=>d&&['R1','R2'].every(k=>Array.isArray(d[k])&&d[k].length==6&&d[k].every(t=>t.q&&t.q.length==5))&&Array.isArray(d.F)&&d.F.length>0;
+function qed(){E=cp({R1,R2,F});ed()}
+function ed(k){if(k)EK=k;let h=`<h2>✎ Редактор вопросов</h2><div class="ths">${[['R1','Раунд 1'],['R2','Раунд 2'],['F','Финал']].map(([a,b])=>`<button class="b sm ${a==EK?'on':''}" onclick="ed('${a}')">${b}</button>`).join('')}</div><p class="sub">Медиа: путь к файлу (например media/kadr.jpg, .mp3, .mp4) или data:-ссылка. Вопросы хранятся в этом браузере; для переноса используйте экспорт JSON.</p>`;
+if(EK=='F')E.F.forEach((t,a)=>{h+=`<div class="ec"><div class="er f"><input placeholder="Тема" value="${esc(t.n||'')}" oninput="ee(${a},0,'n',this.value)"><textarea rows=2 placeholder="Вопрос" oninput="ee(${a},0,'q',this.value)">${esc(t.q||'')}</textarea><input placeholder="Ответ" value="${esc(t.a||'')}" oninput="ee(${a},0,'a',this.value)"><input placeholder="Комментарий" value="${esc(t.h||'')}" oninput="ee(${a},0,'h',this.value)"></div></div>`});
+else E[EK].forEach((t,a)=>{h+=`<div class="ec"><input value="${esc(t.n)}" style="font-weight:700;margin-bottom:4px" oninput="ee(${a},-1,0,this.value)">`+t.q.map((q,i)=>{const m=q[4]||{};return `<div class="er"><b>${(i+1)*100*(EK=='R2'?2:1)}</b><textarea rows=2 placeholder="Вопрос" oninput="ee(${a},${i},0,this.value)">${esc(q[0]||'')}</textarea><input placeholder="Ответ" value="${esc(q[1]||'')}" oninput="ee(${a},${i},1,this.value)"><input placeholder="🙂" value="${esc(q[2]||'')}" oninput="ee(${a},${i},2,this.value)"><input placeholder="Картинка / аудио / видео" value="${esc(m.m||'')}" oninput="ee(${a},${i},'m',this.value)"><input placeholder="Комментарий, также принимается" value="${esc(m.h||'')}" oninput="ee(${a},${i},'h',this.value)"></div>`}).join('')+'</div>'});
+h+=`<div class="ctl" style="margin-top:12px;flex-wrap:wrap"><button class="b ok" onclick="esv()">💾 Сохранить</button><button class="b sm" onclick="eex()">⬇ JSON</button><label class="b sm">⬆ JSON<input type="file" accept=".json" hidden onchange="eim(this,0)"></label><label class="b sm">⬆ CSV / Google Таблица<input type="file" accept=".csv,.tsv,.txt" hidden onchange="eim(this,1)"></label><button class="b sm no" onclick="erst()">Сбросить к исходным</button><button class="b sm" onclick="$('ov').style.display='none'">Закрыть</button></div><small>CSV: раунд(1/2/Ф);тема;№ 1–5;вопрос;ответ;медиа;комментарий;эмодзи</small>`;
+ov(h,'wide')}
+function ee(a,i,j,v){const L=E[EK];if(EK=='F'){L[a][j]=v;return}if(i<0){L[a].n=v;return}const q=L[a].q[i];if(j=='m'||j=='h'){q[4]=q[4]||{};q[4][j]=v}else q[j]=v}
+function esv(){try{localStorage.setItem('sgq',JSON.stringify(E))}catch(e){return alert('Не хватило места в браузере: используйте файлы в папке media/ вместо data:-ссылок')};({R1,R2,F}=cp(E));T=R1;alert('Вопросы сохранены')}
+function eex(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(E,null,1)],{type:'application/json'}));a.download='svoya-igra-questions.json';a.click()}
+function erst(){if(!confirm('Вернуть исходные вопросы?'))return;E=cp(DEF);try{localStorage.removeItem('sgq')}catch(e){};({R1,R2,F}=cp(DEF));T=R1;ed()}
+function eim(el,c){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{if(c)csvIn(r.result);else{const d=JSON.parse(r.result);if(!good(d))throw 0;E=d}ed()}catch(e){alert('Не удалось прочитать файл: проверьте формат')}};r.readAsText(f,'utf-8')}
+function csv(t){const l=t.split('\n')[0],d=[';','\t',','].sort((a,b)=>l.split(b).length-l.split(a).length)[0],rows=[];let r=[],c='',q=0;for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=0}else c+=h}else if(h=='"')q=1;else if(h==d){r.push(c);c=''}else if(h=='\n'||h=='\r'){if(h=='\r'&&t[i+1]=='\n')i++;r.push(c);c='';rows.push(r);r=[]}else c+=h}r.push(c);rows.push(r);return rows.filter(x=>x.length>3)}
+function csvIn(t){const nm={R1:[],R2:[]};let fr=0;csv(t.replace(/^\uFEFF/,'')).forEach(r=>{const k=r[0].trim().toUpperCase();if(k=='1'||k=='2'){const K='R'+k,L=nm[K],n=r[1].trim();let a=L.indexOf(n);if(a<0){a=L.length;L.push(n)}const i=(+r[2]||0)-1;if(a>5||i<0||i>4)return;E[K][a].n=n;E[K][a].q[i]=[r[3],r[4],r[7]||'',0,{m:(r[5]||'').trim(),h:r[6]||''}]}else if(k=='F'||k=='Ф'){if(!fr){E.F=[];fr=1}E.F.push({n:r[1],q:r[3],a:r[4],h:r[6]||''})}})}
+
+function intro(){fx.gong();ov(`<div class="emo">🏰</div><h2>Раунд 1 · Магия и Конституция</h2><p class="big">Первой выбирает команда «${esc(S.t[S.cur].n)}». На поле спрятаны «Кот в мешке», аукцион и двойная ставка ✨</p><button class="b" onclick="shut()">Начать</button>`,'splash')}
+const fcap=x=>FS.ch?Math.max(S.t[x].s,100):S.t[x].s;
+let GA=null;
+function gold(m){S.gd=1;const ix=S.t.map((_,i)=>i).filter(i=>S.t[i].s===m),o=F.filter((_,i)=>i!=FS.th[0]);GA=o[Math.random()*o.length|0]||F[0];fx.gong();fx.magic();
+ov(`<div class="emo">🏅</div><h2>Ничья! Золотой вопрос</h2><p class="sub">Играют: ${ix.map(i=>esc(S.t[i].n)).join(', ')}. Кто ответит первым и верно — побеждает.</p><p class="qt">${esc(GA.q)}</p><div id="ans"></div><div class="ctl"><button class="b sm" onclick="$('ans').textContent='Ответ: '+GA.a">Показать ответ</button></div>${ix.map(i=>`<div class="row"><span>${esc(S.t[i].n)}</span><button class="b ok sm" onclick="S.t[${i}].s+=1;fin()">✔ Ответила верно первой</button></div>`).join('')}<button class="b sm" onclick="fin()">Оставить ничью</button>`,'splash');say('Ничья! Золотой вопрос. '+GA.q)}
+function hint(){if(!Q||Q.hint||Q.kind=='auc'||!Q.st||!$('ans'))return;Q.hint=1;Q.st=Math.round(Q.st/2);const a=String(Q.q[1]);$('ans').textContent='Подсказка: «'+a[0]+'…», букв: '+a.replace(/[^А-Яа-яЁёA-Za-z0-9]/g,'').length+'. Цена вопроса теперь '+Q.st;fx.click();const g=document.querySelector('.tag');if(g)g.textContent=g.textContent.replace(/· \d+/,'· '+Q.st);document.querySelectorAll('.row .ok').forEach(b=>b.textContent='✔ Верно +'+Q.st);document.querySelectorAll('.row .no').forEach(b=>b.textContent='✘ Неверно −'+Q.st)}
+fx.ok=()=>[784,988,1175,1568,1976,2349].forEach((f,i)=>tone(f,.35,'sine',i*.07,.12));
+fx.bad=()=>{tone(300,.5,'sine',0,.2);tone(220,.5,'sine',.1,.2);tone(150,.7,'triangle',.2,.2);for(let i=0;i<5;i++)tone(520-i*60,.08,'sine',.5+i*.07,.1)};
+
+// ===== ТЕЛЕФОНЫ КАК КНОПКИ (PeerJS) =====
+const PJ=new URLSearchParams(location.search).get('j');
+const ld=u=>new Promise((o,n)=>{const e=document.createElement('script');e.src=u;e.onload=o;e.onerror=n;document.head.appendChild(e)});
+const PEERJS='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+let P=null,CN=[],PID='',PH='wait';
+function buzz(x,o){if(!S||!Q||Q.kind!='n'||Q.buz!=null||tm<=0||Q.paused||$('ov').style.display!='flex'||!$('tmr')||x<0||x>=S.t.length||Q.tried.has(x))return;
+const now=Date.now();if((LK[x]||0)>now)return;
+if(!Q.run||(o===0&&now-(Q.t0||0)>400)){LK[x]=now+1500;fx.bad();const a=$('ans');if(a)a.textContent='⛔ Фальстарт: «'+S.t[x].n+'» — блок на 1,5 с';return}
+Q.buz=x;S.bz=x;clearInterval(iv);fx.buz();const r=$('r'+x);r&&r.classList.add('buz');$('ans').textContent='Отвечает: '+S.t[x].n+' — отметьте ✔ или ✘ (или «Сброс нажатия»)';ansT(x);draw()}
+const tnames=()=>(!S||$('setup').style.display=='flex')?[...document.querySelectorAll('.nm')].map(e=>e.value):S.t.map(t=>t.n);
+function pst(c){const n=tnames(),x=c._tm;if(x==null||x<0||x>=n.length)return{n,tm:-1,ph:'wait'};
+const o=(ph,who)=>({n,tm:x,ph,who:who||'',s:S?S.t[x].s:0,cap:S&&FS?fcap(x):0});
+if(TST)return o('open');
+if(S&&S.fin&&FS&&FS.el&&FS.el.includes(x)){if(FS.st=='bet')return o(FS.pb[x]!=null?'sent':'bet');if(FS.st=='q')return o(FS.pa[x]!=null?'sent':(Q&&Q.run&&tm>0?'ans':'wait'))}
+if(S&&Q&&Q.kind=='auc'&&Q.ao)return Object.assign(o(x==Q.bh&&Q.nb?'abw':'auc'),{bb:Q.bb,bn:S.t[Q.bh].n,cap:cap(x)});
+if(S&&Q&&Q.kind=='cat'&&Q.el==null&&!$('tmr'))return x==S.cur?Object.assign(o('cat'),{opts:n.map((nm,i)=>[nm,i]).filter(a=>a[1]!=x)}):o('wait');
+if(S&&Q&&Q.kind=='n'&&$('tmr')&&$('ov').style.display=='flex'){if(Q.tried.has(x))return o('out');if(Q.buz!=null)return o('taken',S.t[Q.buz].n);if((LK[x]||0)>Date.now())return o('lock');if(Q.paused||(Q.run&&tm<=0))return o('wait');return o(Q.run?'open':'read')}
+return o('wait')}
+function pbc(){fupd();CN.forEach(c=>{if(!c.open)return;const m=JSON.stringify(pst(c));if(c._l!==m){c._l=m;c.send(JSON.parse(m))}})}
+function pmsg(c,d){if(d.t=='p'){c.send({t:'pp',a:d.a});return}if(d.t=='r'){c._rtt=c._rtt?c._rtt*.6+d.v*.4:d.v;return}
+if(d.t=='h'){c._d=d.d;CN=CN.filter(z=>z===c||z._d!==d.d);c._tm=d.i>=0?d.i:-1}else if(d.t=='j')c._tm=d.i;
+else if(d.t=='b'&&c._tm>=0){if(TST)tpress(c._tm);else pbz(c._tm,d.o,c)}
+else if(d.t=='ab'&&S&&Q&&Q.kind=='auc'&&Q.ao&&c._tm>=0&&!(c._tm==Q.bh&&Q.nb))bidv(c._tm,d.v<0?cap(c._tm):Math.floor(+d.v))
+else if(d.t=='cs'&&S&&Q&&Q.kind=='cat'&&Q.el==null&&!$('tmr')&&c._tm==S.cur){const o=S.t.map((_,k)=>k).filter(k=>k!=S.cur);let i=+d.i;if(!o.includes(i))i=o[Math.random()*o.length|0];Q.el=i;ask()}
+else if(d.t=='fb'&&FS&&FS.st=='bet'&&FS.el&&FS.el.includes(c._tm))FS.pb[c._tm]=Math.min(Math.max(+d.v||0,0),fcap(c._tm));
+else if(d.t=='fa'&&FS&&FS.st=='q'&&FS.el&&FS.el.includes(c._tm)&&FS.pa[c._tm]==null)FS.pa[c._tm]=String(d.v).slice(0,80);
+c._l=null}
+let PB=null;
+function pbz(x,o,c){const t=Date.now()-(c._rtt||0)/2;if(PB){PB.push({x,o,t});return}PB=[{x,o,t}];setTimeout(()=>{const a=PB.sort((p,q)=>p.t-q.t);PB=null;a.forEach(b=>buzz(b.x,b.o))},150)}
+function fupd(){if(FS&&FS.el&&FS.st=='bet')FS.el.forEach(x=>{const e=$('bs'+x);if(e)e.textContent=FS.pb[x]!=null?'✔ ставка с телефона':''})}
+function rv(){const x=FS.el[FS.rv||0];if(x==null)return;FS.rv=(FS.rv||0)+1;fx.magic();$('fa'+x).innerHTML=esc(S.t[x].n)+' · ставка <b>'+FS.bet[x]+'</b>'+(FS.pa[x]!=null?' · ответ: <b>'+esc(FS.pa[x])+'</b>':'')}
+async function pinit(){if(P)return;try{await ld(PEERJS);await ld('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js')}catch(e){alert('Нет доступа к интернету: не загрузились библиотеки связи');return}
+PID='sgm'+Math.random().toString(36).slice(2,8);P=new Peer(PID);
+P.on('connection',c=>{c.on('open',()=>{CN.push(c);c._tm=-1});c.on('data',d=>pmsg(c,d));c.on('close',()=>{CN=CN.filter(z=>z!==c)})});
+P.on('error',e=>{const t=$('pstat');if(t)t.textContent='Ошибка связи: '+e.type});setInterval(pbc,200)}
+async function ph(){await pinit();if(!P)return;const base=localStorage.getItem('sgu')||(location.protocol=='file:'?'':location.href.split(/[?#]/)[0]);
+ov(`<h2>📱 Телефоны как кнопки</h2><p class="sub">Игроки сканируют QR-код, выбирают свою команду и жмут большую кнопку. Страница игры должна быть размещена в интернете (GitHub Pages, Netlify Drop и т. п.) — вставьте её адрес. Саму игру можно вести и с локального файла.</p><input id="pu" placeholder="https://адрес-размещённого-файла" value="${esc(base)}" style="max-width:620px" onchange="localStorage.setItem('sgu',this.value.trim());ph()"><div><div id="qr" style="background:#fff;display:inline-block;padding:10px;margin:10px"></div></div><p id="pl" class="sub"></p><p id="pstat" class="big"></p><button class="b sm" onclick="$('ov').style.display='none'">Закрыть</button>`);
+if(base){const u=base+'?j='+PID;$('pl').textContent=u;new QRCode($('qr'),{text:u,width:240,height:240})}else{$('qr').style.display='none';$('pl').textContent='Вставьте адрес размещённой страницы, чтобы появился QR-код'}
+const t=setInterval(()=>{const e=$('pstat');if(!e)return clearInterval(t);e.textContent='Телефонов: '+CN.filter(c=>c.open).length+' · '+tnames().map((n,i)=>n+': '+CN.filter(c=>c._tm===i).length).join(', ')},500)}
+const DEV=localStorage.getItem('sgd')||(()=>{const v=Math.random().toString(36).slice(2);try{localStorage.setItem('sgd',v)}catch(e){}return v})();
+let pr=null,WL=null;
+function jt(i){i<0?sessionStorage.removeItem('sgt'):sessionStorage.setItem('sgt',i);PC.send({t:'j',i})}
+function fsend(k){PC.send({t:k,v:$('fi').value})}
+async function wl(){try{WL=await navigator.wakeLock.request('screen')}catch(e){}}
+function cn(){if(window.PC&&(PC.open||Date.now()-(PC._t||0)<8000))return;if(!pr||pr.destroyed)return;if(pr.disconnected)pr.reconnect();const c=pr.connect(PJ,{reliable:true});c._t=Date.now();window.PC=c;
+c.on('open',()=>{const t=sessionStorage.getItem('sgt');c.send({t:'h',d:DEV,i:t===null?-1:+t});wl()});c.on('data',pv);c.on('close',()=>{c._t=0;$('pp').innerHTML='Связь потеряна… переподключаемся';setTimeout(cn,1500)});c.on('error',()=>setTimeout(cn,2000))}
+async function phone(){document.body.innerHTML='<div id="pp" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;text-align:center;font-size:22px;touch-action:manipulation;user-select:none">Подключение…</div>';const p=$('pp');
+try{await ld(PEERJS)}catch(e){p.textContent='Нет интернета';return}
+pr=new Peer();pr.on('open',cn);pr.on('disconnected',()=>pr.reconnect());pr.on('error',()=>setTimeout(cn,2500));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){wl();cn()}});
+setInterval(()=>{if(window.PC&&PC.open)PC.send({t:'p',a:Date.now()});else cn()},3000)}
+function pv(d){if(d.t=='pp'){PC.send({t:'r',v:Date.now()-d.a});return}const p=$('pp');PH=d.ph;
+if(d.tm<0){p.innerHTML='<h2 style="margin:0;color:#f6c744">Ваша команда?</h2>'+d.n.map((x,i)=>`<button class="b" style="font-size:24px;width:90%" onclick="jt(${i})">${esc(x)}</button>`).join('');return}
+if(d.ph=='bet'||d.ph=='ans'){const b=d.ph=='bet';p.innerHTML=`<div>${esc(d.n[d.tm])} · счёт ${d.s}</div><h2 style="margin:0;color:#f6c744">${b?'Тайная ставка (до '+d.cap+')':'Ваш ответ'}</h2><input id="fi" ${b?'type="number" inputmode="numeric"':'maxlength="80"'} style="font-size:28px;width:90%"><button class="b" style="font-size:26px;width:90%" onclick="fsend('${b?'fb':'fa'}')">Отправить</button>`;return}
+if(d.ph=='auc'||d.ph=='abw'){p.innerHTML=`<div>${esc(d.n[d.tm])}</div><h2 style="margin:0;color:#f6c744">⚖️ Аукцион</h2><div>Ставка: <b>${d.bb}</b> — ${esc(d.bn)}</div>`+(d.ph=='abw'?'<h3>Ваша ставка лидирует</h3>':`<div>Ваш максимум: ${d.cap}</div><input id="fi" type="number" inputmode="numeric" value="${Math.min(d.bb+100,d.cap)}" style="font-size:28px;width:90%"><button class="b" style="font-size:26px;width:90%" onclick="PC.send({t:'ab',v:+$('fi').value})">Поднять</button><button class="b no" style="font-size:22px;width:90%" onclick="PC.send({t:'ab',v:-1})">Ва-банк</button>`);return}
+if(d.ph=='cat'){p.innerHTML='<h2 style="margin:0;color:#f6c744">🐈‍⬛ Кот в мешке</h2><div>Кому передаём вопрос?</div>'+d.opts.map(a=>`<button class="b" style="font-size:24px;width:90%" onclick="PC.send({t:'cs',i:${a[1]}})">${esc(a[0])}</button>`).join('')+`<button class="b sm" onclick="PC.send({t:'cs',i:-1})">🎲 Случайно</button>`;return}
+if(d.ph=='sent'){p.innerHTML='<h2 style="color:#7ce8b8">✔ Принято</h2><div>Ждём остальных…</div>';return}
+const M={read:['#c9921a','Приготовьтесь…'],open:['#1fae6b','ЖМИ!'],taken:['#c33a4e','Отвечает: '+esc(d.who||'')],out:['#444','Вы уже отвечали'],lock:['#c33a4e','Фальстарт! Ждите'],wait:['#2b2f6b','Ждём вопрос']}[d.ph]||['#2b2f6b','…'];
+p.innerHTML=`<div style="opacity:.8">${esc(d.n[d.tm])} · ${d.s}</div><button id="pb" style="width:92vw;height:60vh;border:0;border-radius:28px;font:700 9vw Georgia,serif;color:#fff;background:${M[0]}">${M[1]}</button><button class="b sm" onclick="jt(-1)">Сменить команду</button>`;
+$('pb').onpointerdown=e=>{e.preventDefault();navigator.vibrate&&navigator.vibrate(30);PC.send({t:'b',o:PH=='open'?1:0})}}
+// ===== ТЕСТ, МУЗЫКА, ЭФФЕКТЫ =====
+const TE1=['🌌','📜','🐉','⚗️','🧙','🏰'],TE2=['🧹','🎒','🎩','📖','❄️','⚖️'];
+let TST=0,TOK={},TI=null,BG=null,MV=.4;
+const rt=i=>{const r=CN.filter(c=>c._tm===i&&c._rtt).map(c=>c._rtt);return r.length?' · ~'+Math.round(r.reduce((a,b)=>a+b)/r.length)+' мс':''};
+function tst(){TST=1;TOK={};if(!TI)TI=setInterval(()=>{if(TST)tr()},1000);tr()}
+function tr(){ov(`<h2>🧪 Тест перед игрой</h2><p class="sub">Каждая команда нажимает свою клавишу или кнопку на телефоне. Проверьте также звук, голос и проектор.</p>`+tnames().map((x,i)=>`<div class="row ${TOK[i]?'buz':''}"><span>${esc(x)} <small>[${kn(KEYS[i])}] · телефонов: ${CN.filter(c=>c.open&&c._tm===i).length}${rt(i)}</small></span><b>${TOK[i]?'✔ '+TOK[i]:'ждём…'}</b></div>`).join('')+`<div class="ctl"><button class="b sm" onclick="fx.ok();fx.gong()">🔊 Звук</button><button class="b sm" onclick="say('Проверка голоса. Вопрос прочитан, время пошло!')">🗣 Голос</button><button class="b" onclick="TST=0;$('ov').style.display='none'">Готово</button></div>`)}
+function tpress(x){if(x<0||x>=tnames().length)return;TOK[x]=new Date().toLocaleTimeString();fx.click();tr()}
+function bgm(on){clearInterval(BG);BG=null;if(!on||!snd)return;ac=ac||new(window.AudioContext||window.webkitAudioContext)();const sc=[57,60,62,64,67,69,72,74,76];let i=0;BG=setInterval(()=>{if(!MV)return;const f=440*2**((sc[Math.random()*sc.length|0]-69)/12);tone(f,2.4,'sine',0,.1*MV);if(i++%4==0)tone(f/2,3.5,'triangle',0,.08*MV)},700)}
+function mus(){bgm(!BG);draw()}
+function fly(x,v){const e=document.querySelectorAll('#bar .tm')[x];if(!e)return;const r=e.getBoundingClientRect(),d=document.createElement('div');d.className='fp';d.textContent=(v>0?'+':'−')+Math.abs(v);d.style.cssText=`left:${r.left+r.width/2-40}px;top:${r.top+r.height}px;color:${v>0?'#7ce8b8':'#ff98a6'}`;document.body.appendChild(d);setTimeout(()=>d.remove(),1700)}
+let ai=null;
+function ansT(x){clearInterval(ai);const L=Math.max(0,+$('ans_t').value||0);if(!L)return;let n=L;const sh=()=>{const e=$('tmr');if(e){e.textContent=n;e.className=n<=3?'hot':''}const b=$('pbar');if(b)b.style.width=n/L*100+'%'};sh();
+ai=setInterval(()=>{n--;sh();if(n>0&&n<=3)fx.tick();if(n<=0){clearInterval(ai);if(Q&&Q.buz===x){fx.end();res(x,0)}}},1000)}
+function sf(){try{localStorage.setItem('sgf',JSON.stringify({t:S.t,FS}))}catch(e){}}
+setInterval(()=>{if(S&&S.fin&&FS&&FS.el&&!FS.done)sf()},1500);
+function cf(z){const u=new Set();for(let a=0;a<6;a++)for(let i=0;i<5;i++)u.add(a+'-'+i);S={t:z.t,cur:0,rd:1,used:u,cat:new Set(),auc:null,dbl:null,h:[],bz:null,open:null,fin:1};T=R2;FS=z.FS;LK={};$('setup').style.display='none';$('game').style.display='flex';draw();fx.magic();
+if(FS.st=='bet')bets();else if(FS.st=='q'){fq();Object.keys(FS.mk||{}).forEach(x=>{const r=$('f'+x);if(r){r.classList.add('dead');r.querySelectorAll('button').forEach(b=>b.disabled=1)}})}else strike()}
+PJ?phone():setup();
+</script></body></html>
